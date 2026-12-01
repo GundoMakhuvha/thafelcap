@@ -119,10 +119,27 @@ header.site.scrolled{box-shadow:0 10px 30px -20px rgb(13 27 42/.45)}
 .hero::before{content:"";position:absolute;inset:0;z-index:-1;background:
   radial-gradient(900px 500px at 85% 10%,rgb(184 144 42/.16),transparent 60%),
   linear-gradient(180deg,var(--navy) 0%,#0A1622 100%)}
-.hero-lines{position:absolute;right:-120px;top:50%;transform:translateY(-50%);width:760px;height:760px;z-index:-1;opacity:.5}
-.hero-lines circle{fill:none;stroke:rgb(212 176 98/.18)}
+/* Moving rings: they open out when the page loads, then breathe, with ripples travelling outwards */
+.hero-arcs{position:absolute;left:0;right:0;bottom:0;width:100%;height:clamp(300px,50vw,560px);z-index:-1;pointer-events:none;-webkit-mask-image:linear-gradient(to top,transparent 0%,#000 40%);mask-image:linear-gradient(to top,transparent 0%,#000 40%)}
+.hero-arcs circle{fill:none;transform-box:view-box;transform-origin:600px 760px}
+.hero-arcs .rings{stroke:var(--gold-light);stroke-width:1;opacity:.4}
+.hero-arcs .rings circle{animation:ring-open 1.6s cubic-bezier(.2,.7,.2,1) both,ring-breathe 7s 1.8s ease-in-out infinite}
+.hero-arcs .rings circle:nth-child(2){animation-delay:.12s,.6s}
+.hero-arcs .rings circle:nth-child(3){animation-delay:.24s,-.6s}
+.hero-arcs .rings circle:nth-child(4){animation-delay:.36s,-1.8s}
+.hero-arcs .rings circle:nth-child(5){animation-delay:.48s,-3s}
+@keyframes ring-open{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:.55}}
+@keyframes ring-breathe{0%,100%{transform:scale(1);opacity:.55}50%{transform:scale(1.035);opacity:1}}
+.hero-arcs .ripple{stroke:var(--gold-light);stroke-width:1.2}
+.hero-arcs .ripple circle{opacity:0;animation:ring-ripple 9s .9s cubic-bezier(.25,.6,.3,1) infinite}
+.hero-arcs .ripple circle:nth-child(2){animation-delay:5.4s}
+@keyframes ring-ripple{0%{transform:scale(.6);opacity:0}15%{opacity:.85}100%{transform:scale(2.6);opacity:0}}
+.hero-grid>*{animation:hero-in 1s cubic-bezier(.2,.7,.2,1) both}
+.hero-grid>*:nth-child(2){animation-delay:.2s}
+@keyframes hero-in{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.hero-arcs circle{animation:none!important}.hero-arcs .ripple{display:none}}
 .hero-grid{display:grid;grid-template-columns:1.25fr .9fr;gap:clamp(40px,6vw,90px);align-items:center;padding-block:clamp(80px,10vw,130px) clamp(120px,12vw,160px)}
-@media (max-width:900px){.hero-grid{grid-template-columns:1fr}.hero-lines{right:-300px}}
+@media (max-width:900px){.hero-grid{grid-template-columns:1fr}}
 @media (max-width:520px){.cred-card{padding:26px 22px}.lic{flex-direction:column;align-items:flex-start}.hero .actions .btn{width:100%;justify-content:center}}
 .hero h1{font-size:clamp(2.8rem,6vw,4.9rem);font-weight:600;letter-spacing:-.005em;margin-top:22px}
 .hero h1 em{font-style:italic;color:var(--gold-light);font-weight:500}
@@ -334,6 +351,52 @@ footer a:hover{color:var(--gold-light)}
 .toast.off{opacity:0;transform:translate(-50%,10px);pointer-events:none}
 .rv{transition:opacity .8s ease,transform .8s cubic-bezier(.2,.7,.2,1)}
 .rv.pre{opacity:0;transform:translateY(22px)}
+
+/* ===== Final touches ===== */
+::selection{background:var(--gold-light);color:var(--navy)}
+html{scrollbar-color:var(--gold) var(--stone)}
+::-webkit-scrollbar{width:11px}::-webkit-scrollbar-track{background:var(--stone)}::-webkit-scrollbar-thumb{background:var(--navy-3);border:3px solid var(--stone);border-radius:8px}::-webkit-scrollbar-thumb:hover{background:var(--gold)}
+.progress{position:fixed;left:0;top:0;height:3px;width:100%;z-index:90;background:linear-gradient(90deg,var(--gold),var(--gold-light));transform:scaleX(0);transform-origin:0 50%;pointer-events:none}
+/* Live pulse on active appointments */
+.status{display:inline-flex;align-items:center;gap:7px}
+.status::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--gold-light);animation:live 2.4s ease-out infinite}
+@keyframes live{0%{box-shadow:0 0 0 0 rgb(212 176 98/.6)}70%{box-shadow:0 0 0 7px rgb(212 176 98/0)}100%{box-shadow:0 0 0 0 rgb(212 176 98/0)}}
+.lic-valid{display:inline-flex;align-items:center;gap:8px}
+.lic-valid::before{content:"";width:8px;height:8px;border-radius:50%;background:#4CAF7A;box-shadow:0 0 0 4px rgb(76 175 122/.2);flex-shrink:0}
+/* Scroll cue */
+.scroll-cue{position:absolute;left:50%;bottom:110px;transform:translateX(-50%);display:grid;justify-items:center;gap:8px;color:rgb(255 255 255/.55);text-decoration:none;font-size:.68rem;letter-spacing:.2em;text-transform:uppercase;transition:opacity .4s}
+.scroll-cue .mouse{width:22px;height:34px;border:1.5px solid var(--gold-light);border-radius:12px;position:relative}
+.scroll-cue .mouse::after{content:"";position:absolute;left:50%;top:7px;width:3px;height:7px;margin-left:-1.5px;border-radius:2px;background:var(--gold-light);animation:wheel 1.8s ease-in-out infinite}
+@keyframes wheel{0%{transform:translateY(0);opacity:1}70%{transform:translateY(10px);opacity:0}100%{transform:translateY(0);opacity:0}}
+.scroll-cue.gone{opacity:0;pointer-events:none}
+@media (max-width:900px){.scroll-cue{display:none}}
+/* Figures: gold rule grows as the number counts up */
+.fig b::after{transform-origin:0 50%;transform:scaleX(var(--k,1));transition:none}
+.fig{transition:background .3s}
+.fig:hover{background:var(--ivory)}
+/* Service cards: icon fills on hover */
+.svc-ico{transition:background .3s,color .3s,border-color .3s}
+.svc:hover .svc-ico{background:var(--navy);color:var(--gold-light);border-color:var(--navy)}
+.svc:hover .num{color:var(--gold)}
+/* Timeline hover */
+.timeline li{transition:padding .3s,background .3s}
+.timeline li:hover{padding-left:14px;background:linear-gradient(90deg,var(--ivory),transparent)}
+/* Quote ornament */
+.bio .quote{position:relative}
+.bio .quote::before{content:"\201C";position:absolute;left:-6px;top:-38px;font-size:5rem;line-height:1;color:var(--gold);opacity:.25;font-family:var(--serif)}
+/* Award and panel lift */
+.award,.roles .panel{transition:transform .3s,box-shadow .3s}
+.award:hover,.roles .panel:hover{transform:translateY(-4px);box-shadow:0 18px 40px -24px rgb(13 27 42/.4)}
+/* Footer link underline */
+footer ul a,.foot-base a{background:linear-gradient(currentColor,currentColor) 0 100%/0 1px no-repeat;transition:background-size .3s,color .2s}
+footer ul a:hover,.foot-base a:hover{background-size:100% 1px}
+/* Form: label turns gold on focus */
+.field:focus-within label,div:focus-within>label{color:var(--gold-ink)}
+/* Ornamental divider before section headings */
+.sec-head.center::before{content:"";width:9px;height:9px;background:var(--gold);transform:rotate(45deg);margin-bottom:4px}
+@media (max-width:520px){.c-line{grid-template-columns:44px 1fr;row-gap:10px}.c-line .copy{grid-column:2;justify-self:start}.c-line a,.c-line span{word-break:normal}}
+@media (prefers-reduced-motion:reduce){.status::before,.scroll-cue .mouse::after{animation:none}}
+@media print{.topbar,header.site,.hero-arcs,.to-top,.toast,.progress,.scroll-cue,form,.cta{display:none!important}.hero,.rescue,.contact-info{background:#fff!important;color:#000!important}}
 </style>
 </head>
 <body>
@@ -361,6 +424,7 @@ footer a:hover{color:var(--gold-light)}
 </defs></svg>
 
 <a class="skip" href="#main">Skip to content</a>
+<div class="progress" id="progress" aria-hidden="true"></div>
 
 <div class="topbar">
   <div class="wrap">
@@ -398,7 +462,11 @@ footer a:hover{color:var(--gold-light)}
 
 <!-- HERO -->
 <section class="hero on-navy" id="home">
-  <svg class="hero-lines" viewBox="0 0 760 760" aria-hidden="true"><circle cx="380" cy="380" r="140"/><circle cx="380" cy="380" r="220"/><circle cx="380" cy="380" r="300"/><circle cx="380" cy="380" r="378"/></svg>
+  <svg class="hero-arcs" viewBox="0 0 1200 600" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">
+    <g class="rings"><circle cx="600" cy="760" r="300"/><circle cx="600" cy="760" r="400"/><circle cx="600" cy="760" r="500"/><circle cx="600" cy="760" r="600"/><circle cx="600" cy="760" r="700"/></g>
+    <g class="ripple"><circle cx="600" cy="760" r="300"/><circle cx="600" cy="760" r="300"/></g>
+  </svg>
+  <a class="scroll-cue" id="scroll-cue" href="#track" aria-label="Scroll to track record"><span class="mouse"></span><small>Scroll</small></a>
   <div class="wrap hero-grid">
     <div>
       <p class="eyebrow">Business rescue · Turnaround · Capital advisory</p>
@@ -418,7 +486,7 @@ footer a:hover{color:var(--gold-light)}
       <div class="appt"><div><b>Zephan Properties (Pty) Ltd</b><small>Joint Senior BRP</small></div><span class="status">In rescue</span></div>
       <div class="appt"><div><b>Orthotouch (Pty) Ltd</b><small>Joint Senior BRP</small></div><span class="status">In rescue</span></div>
       <div class="appt"><div><b>Orbitum Investments (Pty) Ltd</b><small>Senior BRP</small></div><span class="status">In rescue</span></div>
-      <div class="lic"><span>Renewed 14 Oct 2026 · valid to 14 Oct 2029</span><a href="https://www.dropbox.com/scl/fi/8xo10zse6mzss77d2ju4w/ThafelCap-Group-CIPC-Renewal.pdf?rlkey=c323x3nxd8rwv7qiau4gqnny7&amp;st=ce4rv1ji&amp;e=1&amp;dl=0" target="_blank" rel="noopener">View licence ↗</a></div>
+      <div class="lic"><span class="lic-valid">Renewed 14 Oct 2026 · valid to 14 Oct 2029</span><a href="https://www.dropbox.com/scl/fi/8xo10zse6mzss77d2ju4w/ThafelCap-Group-CIPC-Renewal.pdf?rlkey=c323x3nxd8rwv7qiau4gqnny7&amp;st=ce4rv1ji&amp;e=1&amp;dl=0" target="_blank" rel="noopener">View licence ↗</a></div>
     </aside>
   </div>
 </section>
@@ -606,9 +674,9 @@ footer a:hover{color:var(--gold-light)}
       <h2 style="margin-top:14px">Speak to a practitioner</h2>
       <p>Reach out for a confidential first conversation about business rescue, restructuring or raising capital.</p>
       <div class="c-lines">
-        <div class="c-line"><span class="ci"><svg><use href="#i-mail"/></svg></span><div><small>Email</small><a id="email" href="mailto:thakhani@thafelcap.co.za">thakhani@thafelcap.co.za</a></div><button class="copy" type="button" data-copy="email">Copy</button></div>
-        <div class="c-line"><span class="ci"><svg><use href="#i-mail"/></svg></span><div><small>General enquiries</small><a id="email2" href="mailto:info@thafelcap.co.za">info@thafelcap.co.za</a></div><button class="copy" type="button" data-copy="email2">Copy</button></div>
-        <div class="c-line"><span class="ci"><svg><use href="#i-mail"/></svg></span><div><small>Alternative email</small><a id="email3" href="mailto:thakhanimakhuvha1@gmail.com">thakhanimakhuvha1@gmail.com</a></div><button class="copy" type="button" data-copy="email3">Copy</button></div>
+        <div class="c-line"><span class="ci"><svg><use href="#i-mail"/></svg></span><div><small>Email</small><a id="email" href="mailto:thakhani@thafelcap.co.za">thakhani<wbr>@thafelcap.co.za</a></div><button class="copy" type="button" data-copy="email">Copy</button></div>
+        <div class="c-line"><span class="ci"><svg><use href="#i-mail"/></svg></span><div><small>General enquiries</small><a id="email2" href="mailto:info@thafelcap.co.za">info<wbr>@thafelcap.co.za</a></div><button class="copy" type="button" data-copy="email2">Copy</button></div>
+        <div class="c-line"><span class="ci"><svg><use href="#i-mail"/></svg></span><div><small>Alternative email</small><a id="email3" href="mailto:thakhanimakhuvha1@gmail.com">thakhanimakhuvha1<wbr>@gmail.com</a></div><button class="copy" type="button" data-copy="email3">Copy</button></div>
         <div class="c-line"><span class="ci"><svg><use href="#i-phone"/></svg></span><div><small>Phone</small><a id="phone" href="tel:+27823847467">+27 82 384 7467</a></div><button class="copy" type="button" data-copy="phone">Copy</button></div>
         <div class="c-line"><span class="ci"><svg><use href="#i-pin"/></svg></span><div><small>Based in</small><span>Serengeti Estates, Kempton Park, Gauteng</span></div></div>
       </div>
@@ -675,7 +743,8 @@ footer a:hover{color:var(--gold-light)}
 
   // Header shadow, back to top
   const hdr=document.querySelector('header.site'),top=document.getElementById('to-top');let ticking=false;
-  function onScroll(){hdr.classList.toggle('scrolled',scrollY>40);top.classList.toggle('off',scrollY<700);activeSection();ticking=false;}
+  const prog=document.getElementById('progress'),cue=document.getElementById('scroll-cue');
+  function onScroll(){const max=document.documentElement.scrollHeight-innerHeight;prog.style.transform='scaleX('+(max>0?Math.min(scrollY/max,1):0)+')';cue.classList.toggle('gone',scrollY>80);hdr.classList.toggle('scrolled',scrollY>40);top.classList.toggle('off',scrollY<700);activeSection();ticking=false;}
   addEventListener('scroll',()=>{if(!ticking){ticking=true;requestAnimationFrame(onScroll);}},{passive:true});
   top.addEventListener('click',()=>scrollTo({top:0,behavior:reduce?'auto':'smooth'}));
   onScroll();
@@ -690,8 +759,8 @@ footer a:hover{color:var(--gold-light)}
   // Count up on the track record figures
   const figs=[...document.querySelectorAll('.fig b')];
   figs.forEach(b=>{const m=b.textContent.match(/^(R?)(\d+)(.*)$/);if(m){b.dataset.pre=m[1];b.dataset.n=m[2];b.dataset.post=m[3];}});
-  function countUp(b){const n=+b.dataset.n;if(!n||reduce)return;const t0=performance.now(),d=1600;
-    (function f(t){const k=Math.min((t-t0)/d,1),e=1-Math.pow(1-k,4);b.textContent=b.dataset.pre+Math.round(n*e)+b.dataset.post;if(k<1)requestAnimationFrame(f);})(t0);}
+  function countUp(b){const n=+b.dataset.n;if(!n||reduce)return;b.style.setProperty('--k',0);const t0=performance.now(),d=1600;
+    (function f(t){const k=Math.min((t-t0)/d,1),e=1-Math.pow(1-k,4);b.textContent=b.dataset.pre+Math.round(n*e)+b.dataset.post;b.style.setProperty('--k',e.toFixed(3));if(k<1)requestAnimationFrame(f);})(t0);}
   if('IntersectionObserver'in window){const fo=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){countUp(en.target);fo.unobserve(en.target);}}),{threshold:.6});figs.forEach(b=>fo.observe(b));}
 
   // Copy buttons
